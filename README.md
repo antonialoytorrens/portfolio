@@ -56,11 +56,6 @@ make update-external     # refresh Unity and stb_ds
 make dockershell         # interactive docker container shell
 ```
 
-Inside Docker (`make dockershell`), `SERVE_HOST=0.0.0.0` is set by compose so
-`make run` / `make serve` bind for host access at http://127.0.0.1:8080.
-Ctrl+C stops the server (a wrapper forwards the signal; `mini_httpd` alone
-ignores it after `setsid`).
-
 ## How it works
 
 sblg has **no template logic** (no conditionals, no loops, no global variable
