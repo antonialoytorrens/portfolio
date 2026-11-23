@@ -28,10 +28,15 @@ source language.
 | `sonar-scanner`  | upload the reports (`make sonarqube`)                 |
 | Unlighthouse     | `make lighthouse` (npm global in `portfolio-ci` image)|
 | Chrome/Chromium  | headless browser for Unlighthouse                     |
+| ImageMagick      | `make optimize-images` (raw `media/` → GIF)           |
 
 `make` compiles the C tools, then `bin/build` runs the site build. Article
 dates are formatted in that code (ca/es/en month names), not with libc
 locales. `curl` is only for refreshing the copies under `external/`.
+
+Raw project images live under `media/` (not published). Run
+`make -j$(nproc) optimize-images` to write missing GIF files into
+`assets/img/` before building. Existing GIFs are left untouched.
 
 ## Build
 
@@ -41,14 +46,20 @@ make build-one LANG=ca   # build a single language
 make test       # unit tests (Unity)
 make coverage   # Cobertura XML in build/report/
 make scan-sonar # cppcheck, clang-tidy and flawfinder reports
-make run        # serve public/ with mini_httpd (HOST/PORT)
+make run        # serve public/ with mini_httpd (SERVE_HOST/SERVE_PORT or HOST/PORT)
 make lighthouse # Unlighthouse crawl from /ca/ (ephemeral port; perf, a11y, best-practices, seo)
 make sonarqube  # cxx reports, coverage, lighthouse, then sonar-scanner
 make serve      # build, then serve public/ at http://127.0.0.1:8080
 make clean      # remove public/, .work/, build/ and the compiled binaries
 make rsync REMOTE_HOST=… REMOTE_USER=… REMOTE_PATH=…   # deploy
 make update-external     # refresh Unity and stb_ds
+make dockershell         # interactive docker container shell
 ```
+
+Inside Docker (`make dockershell`), `SERVE_HOST=0.0.0.0` is set by compose so
+`make run` / `make serve` bind for host access at http://127.0.0.1:8080.
+Ctrl+C stops the server (a wrapper forwards the signal; `mini_httpd` alone
+ignores it after `setsid`).
 
 ## How it works
 

@@ -259,6 +259,23 @@ static void selfurls(kvmap *page, const char *name)
 	}
 }
 
+static void selfurls_post(kvmap *page, const char *stemname)
+{
+	int i;
+
+	for (i = 0; i < C.nlang; i++) {
+		const char *x = C.langv[i];
+		char key[64];
+		char val[PATH_MAX];
+		const char *slug = need(lang_map(x), "slug.blog");
+
+		pathf(val, sizeof val, "/%s/%s/post/%s.html", x, slug, stemname);
+		snprintf(key, sizeof key, "url.self.%s", x);
+		if (kv_put(page, key, val) != 0)
+			die("oom");
+	}
+}
+
 static char *concat(const char *a, const char *b)
 {
 	size_t na = strlen(a);
@@ -520,6 +537,7 @@ static void build_sections(const char *lang, const char *sb,
 {
 	const char *names[] = {"education", "projects", "experience"};
 	const char *slugs[] = {se, sp, sx};
+	kvmap *jm = lang_map(lang);
 	size_t pi;
 	char *cflag[1];
 
@@ -532,6 +550,9 @@ static void build_sections(const char *lang, const char *sb,
 		char *args[8];
 		char work[PATH_MAX];
 		char out[PATH_MAX];
+		char key[64];
+		const char *tt;
+		const char *td;
 		kvmap *page;
 
 		pathf(dir, sizeof dir, "%s/%s/%s", C.public_dir, lang, slugs[pi]);
@@ -546,8 +567,11 @@ static void build_sections(const char *lang, const char *sb,
 		args[5] = xml;
 		args[6] = NULL;
 		run_mk(args);
-		page = page_new(names[pi], "${sblg-title}", "${sblg-titletext}",
-			"${sblg-aside}", names[pi]);
+		snprintf(key, sizeof key, "title.%s", names[pi]);
+		tt = need(jm, key);
+		snprintf(key, sizeof key, "desc.%s", names[pi]);
+		td = need(jm, key);
+		page = page_new(names[pi], tt, tt, td, names[pi]);
 		one[0] = xml;
 		pathf(work, sizeof work, "%s/%s/tmpl-%s.html", C.work, lang, names[pi]);
 		pathf(out, sizeof out, "%s/index.html", dir);
@@ -612,6 +636,7 @@ static void build_post_pages(const char *lang, const char *sb, char **files, siz
 		stem_xml(files[i], stemname, sizeof stemname);
 		page = page_new("blog", "${sblg-title}", "${sblg-titletext}",
 			"${sblg-aside}", "blog");
+		selfurls_post(page, stemname);
 		one[0] = files[i];
 		pathf(work, sizeof work, "%s/%s/tmpl-post.html", C.work, lang);
 		pathf(out, sizeof out, "%s/%s.html", dir, stemname);
@@ -860,7 +885,8 @@ static void serve(void)
 	av[6] = "-d";
 	av[7] = C.public_dir;
 	av[8] = NULL;
-	if (spawn_wait(av) != 0)
+	/* mini_httpd calls setsid() even with -D; forward Ctrl+C by pid. */
+	if (spawn_wait_signals(av) != 0)
 		die("mini_httpd");
 }
 

@@ -26,8 +26,14 @@ static const char json_ok[] =
 	"  \"slug.experience\": \"experience\",\n"
 	"  \"title.home\": \"Home\",\n"
 	"  \"title.blog\": \"Blog\",\n"
+	"  \"title.education\": \"Education\",\n"
+	"  \"title.projects\": \"Projects\",\n"
+	"  \"title.experience\": \"Experience\",\n"
 	"  \"desc.home\": \"Home description\",\n"
 	"  \"desc.blog\": \"Blog description\",\n"
+	"  \"desc.education\": \"Education description\",\n"
+	"  \"desc.projects\": \"Projects description\",\n"
+	"  \"desc.experience\": \"Experience description\",\n"
 	"  \"desc.tag\": \"Tagged with\",\n"
 	"  \"tag.heading\": \"Tag\"\n"
 	"}\n";
@@ -45,10 +51,12 @@ static const char json_nokey[] =
 static const char sblg_ok[] =
 	"#!/bin/sh\n"
 	"out=\n"
+	"tmpl=\n"
 	"list=0\n"
 	"prev=\n"
 	"for a in \"$@\"; do\n"
 	"\tif [ \"$prev\" = \"-o\" ]; then out=$a; fi\n"
+	"\tif [ \"$prev\" = \"-t\" ]; then tmpl=$a; fi\n"
 	"\tif [ \"$a\" = \"-l\" ]; then list=1; fi\n"
 	"\tprev=$a\n"
 	"done\n"
@@ -56,7 +64,9 @@ static const char sblg_ok[] =
 	"\tprintf \"x\\tweb\\ty\\n\"\n"
 	"\texit 0\n"
 	"fi\n"
-	"if [ -n \"$out\" ]; then\n"
+	"if [ -n \"$out\" ] && [ -n \"$tmpl\" ]; then\n"
+	"\tcp \"$tmpl\" \"$out\"\n"
+	"elif [ -n \"$out\" ]; then\n"
 	"\tprintf '<p>ok</p>\\n' > \"$out\"\n"
 	"fi\n"
 	"exit 0\n";
@@ -230,7 +240,10 @@ static void layout(const char *root, int posts, int head_en, const char *ca_json
 	lay(root, "assets/css/styles.css", "b\n", 0);
 	lay(root, "templates/partials/head.html",
 		head_en ? "<html lang=\"en\">\n" : "<html lang=\"es\">\n", 0);
-	lay(root, "templates/partials/foot.html", "</html>\n", 0);
+	lay(root, "templates/partials/foot.html",
+		"<a href=\"@@url.self.ca@@\">CA</a>\n"
+		"<a href=\"@@url.self.es@@\">ES</a>\n"
+		"</html>\n", 0);
 	lay(root, "templates/partials/postitem.html", "<li>item</li>\n", 0);
 	lay(root, "templates/index.html", "@@home_intro@@\n@@post_item@@\n", 0);
 	lay(root, "templates/page.html", "page\n", 0);
@@ -460,6 +473,22 @@ static void test_build_variants(void)
 	TEST_ASSERT_EQUAL_INT(0, access(path, F_OK));
 	rel(root, "public/es/blog/post/hola.html", path, sizeof path);
 	TEST_ASSERT_EQUAL_INT(0, access(path, F_OK));
+	TEST_ASSERT_EQUAL_INT(0, rm_rf(root));
+	free(root);
+
+	root = new_root();
+	{
+		char *text;
+
+		layout(root, POSTS_FALLBACK, 1, json_ok);
+		expect(root, one, opt_site("ca es", "ca", "ca"), 0);
+		rel(root, "public/ca/blog/post/hola.html", path, sizeof path);
+		text = read_file(path, NULL);
+		TEST_ASSERT_NOT_NULL(text);
+		TEST_ASSERT_NOT_NULL(strstr(text, "href=\"/ca/blog/post/hola.html\""));
+		TEST_ASSERT_NOT_NULL(strstr(text, "href=\"/es/blog/post/hola.html\""));
+		free(text);
+	}
 	TEST_ASSERT_EQUAL_INT(0, rm_rf(root));
 	free(root);
 

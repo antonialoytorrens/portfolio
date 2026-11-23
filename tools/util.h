@@ -88,6 +88,8 @@ int rm_rf(const char *path);
 
 /** fork/exec argv and wait. Returns 0 only when the child exits 0. */
 int spawn_wait(char *const argv[]);
+/** Like spawn_wait, but forward INT/TERM to the child by pid (setsid-safe). */
+int spawn_wait_signals(char *const argv[]);
 /** Like spawn_wait, and capture stdout into a NUL-terminated buffer. */
 int spawn_capture(char *const argv[], char **out, size_t *outlen);
 /** Split cmdline on spaces, append extra if not NULL, and capture stdout. */

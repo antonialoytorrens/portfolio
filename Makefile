@@ -16,8 +16,8 @@ FLAWFINDER     ?= flawfinder
 LCOV2COBERTURA ?= lcov2xml
 SONAR_SCANNER  ?= sonar-scanner
 MINI_HTTPD     ?= mini_httpd
-HOST           ?= 127.0.0.1
-PORT           ?= 8080
+HOST           ?= $(or $(SERVE_HOST),127.0.0.1)
+PORT           ?= $(or $(SERVE_PORT),8080)
 LH_BIN         ?= unlighthouse
 CFLAGS   ?= -std=c99 -Wall -Wextra -pedantic
 CPPFLAGS ?= -D_POSIX_C_SOURCE=200809L
@@ -50,9 +50,19 @@ TEST_BINS = bin/test_json bin/test_subst bin/test_mkarticle bin/test_date bin/te
 
 SRCLANG ?= ca
 
+IMG_SRC    ?= media
+IMG_DST    ?= assets/img
+IMG_SIZE   ?= 400
+IMG_COLORS ?= 256
+MAGICK     ?= magick
+
+IMG_SOURCES := $(shell find $(IMG_SRC) -type f \
+	\( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' \) 2>/dev/null)
+OPTIMIZED_IMGS := $(foreach s,$(IMG_SOURCES),$(IMG_DST)/$(patsubst $(IMG_SRC)/%,%,$(basename $(s))).gif)
+
 .PHONY: all assets build-one clean serve run rsync help test update-external \
 	docker-build dockershell sonarqube coverage scan-cppcheck scan-clang-tidy \
-	scan-flawfinder scan-sonar lighthouse lighthouse-ci lh-sonar
+	scan-flawfinder scan-sonar lighthouse lighthouse-ci lh-sonar optimize-images
 
 all: bin/build bin/mkarticle
 	./bin/build all
@@ -70,8 +80,14 @@ clean:
 serve: bin/build bin/mkarticle
 	./bin/build serve
 
+# mini_httpd calls setsid() even with -D, so Ctrl+C never reaches it.
+# Keep a shell in the terminal process group and forward INT/TERM by pid.
 run:
-	$(MINI_HTTPD) -D -h $(HOST) -p $(PORT) -d $(PUBLIC_DIR)
+	@echo "==> Serving $(PUBLIC_DIR)/ at http://$(HOST):$(PORT)/ (Ctrl+C to stop)"
+	@$(MINI_HTTPD) -D -h $(HOST) -p $(PORT) -d $(PUBLIC_DIR) & \
+	pid=$$!; \
+	trap 'kill -TERM $$pid 2>/dev/null; wait $$pid 2>/dev/null; exit 130' INT TERM; \
+	wait $$pid
 
 rsync: bin/build bin/mkarticle
 	./bin/build rsync
@@ -88,6 +104,7 @@ help: bin/build
 	@echo "make update-external  refresh external dependencies"
 	@echo "make docker-build     build portfolio-ci image"
 	@echo "make dockershell      shell in portfolio-ci container"
+	@echo "make optimize-images  media/ → assets/img/ GIF (missing only)"
 
 docker-build:
 	docker compose build
@@ -183,6 +200,20 @@ sonarqube: scan-sonar coverage lh-sonar
 		-Dsonar.token=$(SONAR_TOKEN) \
 		-Dsonar.projectKey=$(SONAR_PROJECT_KEY) \
 		-Dsonar.cxx.includeDirectories=tools,external/stb,/usr/include,/usr/include/x86_64-linux-gnu,$$($(CC) -print-resource-dir)/include
+
+optimize-images: $(OPTIMIZED_IMGS)
+
+$(IMG_DST)/%.gif: | $(IMG_SRC)/%.jpg
+	@mkdir -p $(dir $@)
+	$(MAGICK) $| -resize $(IMG_SIZE)x$(IMG_SIZE) -strip -colors $(IMG_COLORS) $@
+
+$(IMG_DST)/%.gif: | $(IMG_SRC)/%.jpeg
+	@mkdir -p $(dir $@)
+	$(MAGICK) $| -resize $(IMG_SIZE)x$(IMG_SIZE) -strip -colors $(IMG_COLORS) $@
+
+$(IMG_DST)/%.gif: | $(IMG_SRC)/%.png
+	@mkdir -p $(dir $@)
+	$(MAGICK) $| -resize $(IMG_SIZE)x$(IMG_SIZE) -strip -colors $(IMG_COLORS) $@
 
 bin $(WORK_DIR) $(OBJ_DIR) $(REPORT_DIR) $(PROF_DIR):
 	mkdir -p $@

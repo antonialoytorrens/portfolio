@@ -1,6 +1,5 @@
 ---
 title: Experiència
-description: Experiència professional com a programador i desenvolupador.
 ---
 <section class="listing">
   <article>

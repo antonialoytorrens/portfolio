@@ -24,18 +24,22 @@
 
   "desc.home": "Portfolio de Antoni Aloy Torrens: programador, desarrollador web y pianista.",
   "desc.blog": "Artículos sobre desarrollo web, Linux y tecnología.",
+  "desc.education": "Formación académica, musical y certificaciones técnicas de Antoni Aloy Torrens.",
+  "desc.projects": "Contribuciones Open Source, desarrollo web y proyectos académicos.",
+  "desc.experience": "Experiencia profesional como programador y desarrollador.",
   "desc.tag": "Entradas del blog etiquetadas con",
 
   "latest_posts": "Últimas entradas",
   "view_all_posts": "Ver todas las entradas",
   "read_more": "Leer más",
   "tags_label": "Etiquetas:",
-  "back_to_blog": "← Volver al blog",
+  "back_to_blog": "Volver al blog",
 
   "tag.heading": "Etiqueta:",
   "tag.tagged_with": "Entradas etiquetadas con",
-  "tag.view_all": "← Ver todas las entradas",
+  "tag.view_all": "Ver todas las entradas",
   "tag.none_found": "No se han encontrado entradas con esta etiqueta.",
 
-  "footer.built_with": "Hecho con sblg"
+  "footer.built_with": "Hecho con <a href=\"https://kristaps.bsd.lv/sblg/\">sblg</a>",
+  "footer.design": "Diseño por <a href=\"https://es.linkedin.com/in/cristina-garcia-ballesta\">Cristina García Ballesta</a>"
 }

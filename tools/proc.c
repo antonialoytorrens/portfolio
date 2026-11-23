@@ -7,6 +7,7 @@
 #include "stb_ds.h"
 
 #include <errno.h>
+#include <signal.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -103,6 +104,56 @@ int spawn_wait(char *const argv[])
 		exec_or_exit(argv);
 	if (waitpid(pid, &st, 0) < 0)
 		return -1;
+	if (!WIFEXITED(st) || WEXITSTATUS(st) != 0)
+		return -1;
+	return 0;
+}
+
+static volatile sig_atomic_t fwd_pid;
+
+static void forward_sig(int sig)
+{
+	pid_t pid = (pid_t)fwd_pid;
+
+	if (pid > 0)
+		kill(pid, sig);
+}
+
+int spawn_wait_signals(char *const argv[])
+{
+	pid_t pid;
+	int st;
+	struct sigaction sa, oldint, oldterm;
+
+	if (!argv_ok(argv))
+		return -1;
+	pid = fork();
+	if (pid < 0)
+		return -1;
+	if (pid == 0)
+		exec_or_exit(argv);
+
+	fwd_pid = pid;
+	memset(&sa, 0, sizeof sa);
+	sa.sa_handler = forward_sig;
+	sigemptyset(&sa.sa_mask);
+	sigaction(SIGINT, &sa, &oldint);
+	sigaction(SIGTERM, &sa, &oldterm);
+
+	for (;;) {
+		if (waitpid(pid, &st, 0) >= 0)
+			break;
+		if (errno != EINTR) {
+			fwd_pid = 0;
+			sigaction(SIGINT, &oldint, NULL);
+			sigaction(SIGTERM, &oldterm, NULL);
+			return -1;
+		}
+	}
+
+	fwd_pid = 0;
+	sigaction(SIGINT, &oldint, NULL);
+	sigaction(SIGTERM, &oldterm, NULL);
 	if (!WIFEXITED(st) || WEXITSTATUS(st) != 0)
 		return -1;
 	return 0;

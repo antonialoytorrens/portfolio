@@ -1,6 +1,5 @@
 ---
 title: Projectes
-description: Contribucions Open Source, desenvolupament web i projectes acadèmics.
 ---
 <section class="projects">
   <div class="container">

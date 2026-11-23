@@ -1,6 +1,5 @@
 ---
 title: Educació
-description: Formació acadèmica, musical i certificacions tècniques d'Antoni Aloy Torrens.
 ---
 <section class="listing">
   <article>

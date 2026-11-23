@@ -30,6 +30,7 @@ RUN apt-get update \
 	rsync \
 	git \
 	curl \
+	imagemagick \
 	libxml2-utils \
 	mini-httpd \
 	cppcheck \
