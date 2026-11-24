@@ -1,5 +1,3 @@
-// Unlighthouse v1 supports --device mobile,desktop in one run;
-// 0.17.4 (Debian 13 pin) needs two passes (Makefile: --desktop / --mobile).
 export default {
 	scanner: {
 		throttle: true,
@@ -24,6 +22,11 @@ export default {
 			'accessibility',
 			'best-practices',
 			'seo',
+		],
+		// mini_httpd serves HTTP only
+		skipAudits: [
+			'is-on-https',
+			'redirects-http',
 		],
 	},
 }

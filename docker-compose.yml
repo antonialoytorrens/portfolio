@@ -3,7 +3,8 @@ services:
     build: .
     image: portfolio-ci
     ports:
-      - "8080:8080"  # make serve (desenvolupament)
+      - "8080:8080"  # make serve
+      - "5678:5678"  # make lighthouse
     volumes:
       - .:/workspace
     working_dir: /workspace
