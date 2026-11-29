@@ -65,8 +65,7 @@ OPTIMIZED_IMGS := $(foreach s,$(IMG_SOURCES),$(IMG_DST)/$(patsubst $(IMG_SRC)/%,
 	scan-flawfinder scan-sonar lighthouse lighthouse-ci lh-sonar \
 	validate vnu-sonar optimize-images
 
-VNU_JAR ?= /usr/local/share/vnu/vnu.jar
-JAVA    ?= java
+VNU ?= vnu
 
 all: bin/build bin/mkarticle
 	./bin/build all
@@ -202,14 +201,12 @@ lh-sonar: lighthouse-ci bin/lhtosonar
 	./bin/lhtosonar
 
 validate: all bin/vnutosonar | $(REPORT_DIR)
-	@test -f "$(VNU_JAR)" || { echo "missing $(VNU_JAR); use make dockershell or set VNU_JAR" >&2; exit 1; }
-	$(JAVA) -jar "$(VNU_JAR)" --skip-non-html --stdout --format json --exit-zero-always \
+	$(VNU) --skip-non-html --stdout --format json --exit-zero-always \
 		$(PUBLIC_DIR) > $(REPORT_DIR)/vnu.json
 	./bin/vnutosonar
 
 vnu-sonar: all bin/vnutosonar | $(REPORT_DIR)
-	@test -f "$(VNU_JAR)" || { echo "missing $(VNU_JAR); use make dockershell or set VNU_JAR" >&2; exit 1; }
-	$(JAVA) -jar "$(VNU_JAR)" --skip-non-html --stdout --format json --exit-zero-always \
+	$(VNU) --skip-non-html --stdout --format json --exit-zero-always \
 		$(PUBLIC_DIR) > $(REPORT_DIR)/vnu.json
 	./bin/vnutosonar --soft
 

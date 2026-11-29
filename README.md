@@ -28,7 +28,7 @@ source language.
 | `sonar-scanner`  | upload the reports (`make sonarqube`)                 |
 | Unlighthouse     | `make lighthouse` (npm global in `portfolio-ci` image)|
 | Chrome/Chromium  | headless browser for Unlighthouse                     |
-| Java (JRE 17+)   | Nu Html Checker (`make validate`); jar in `portfolio-ci` image |
+| `vnu`            | Nu Html Checker (`make validate` / `make vnu-sonar`)          |
 | ImageMagick      | `make optimize-images` (raw `media/` → GIF)           |
 
 `make` compiles the C tools, then `bin/build` runs the site build. Article
