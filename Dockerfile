@@ -38,11 +38,15 @@ RUN apt-get update \
 	nodejs \
 	npm \
 	chromium \
+	default-jre-headless \
 	# Custom repo
 	sblg \
 	sonar-scanner \
 	lcov2cobertura \
 	&& apt-get clean && rm -rf /var/lib/apt/lists/* \
+	&& mkdir -p /usr/local/share/vnu \
+	&& curl -fsSL -o /usr/local/share/vnu/vnu.jar \
+		https://github.com/validator/validator/releases/download/latest/vnu.jar \
 	&& useradd --create-home --shell /bin/bash builder \
 	&& mkdir -p /workspace \
 	&& chown builder:builder /workspace \
@@ -51,6 +55,7 @@ RUN apt-get update \
 
 # mini_httpd lives in /usr/sbin (not on Debian's default non-root PATH).
 ENV PATH="/usr/local/bin:/usr/bin:/bin:/usr/sbin"
+ENV VNU_JAR=/usr/local/share/vnu/vnu.jar
 
 USER builder
 WORKDIR /workspace

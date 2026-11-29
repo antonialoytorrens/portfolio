@@ -46,15 +46,17 @@ static void parse_args(int argc, char **argv, const char **src, const char **out
 static char *join_html(const char *pre, const char *html, size_t hlen, size_t *total)
 {
 	size_t plen = strlen(pre);
+	const char *close = (strncmp(pre, "<div", 4) == 0) ? "</div>\n" : "</article>\n";
+	size_t clen = strlen(close);
 	char *doc;
 
-	*total = plen + hlen + strlen("</article>\n");
+	*total = plen + hlen + clen;
 	doc = malloc(*total + 1);
 	if (!doc)
 		die("oom");
 	memcpy(doc, pre, plen);
 	memcpy(doc + plen, html, hlen);
-	memcpy(doc + plen + hlen, "</article>\n", strlen("</article>\n") + 1);
+	memcpy(doc + plen + hlen, close, clen + 1);
 	return doc;
 }
 

@@ -1,7 +1,7 @@
 ---
 title: Educació
 ---
-<section class="listing">
+<div class="listing">
   <article>
     <h2>Grau Professional en Orgue (2022-10 – Actualitat)</h2>
     <p><a href="https://emmat.incaciutat.com/" target="_blank">EMMAT</a></p>
@@ -63,4 +63,4 @@ title: Educació
     </ul>
     <p><a href="https://github.com/antonialoytorrens-DAW2018-2020" target="_blank">Veure l'arxiu complet</a>.</p>
   </article>
-</section>
+</div>

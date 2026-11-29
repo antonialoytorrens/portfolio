@@ -1,7 +1,7 @@
 ---
 title: Experiència
 ---
-<section class="listing">
+<div class="listing">
   <article>
     <h2><a href="https://ikaue.com" target="_blank">IKAUE Marketing Online S.L.</a> <span class="listing-dates">(2022-07 – Actualitat)</span></h2>
     <ul>
@@ -17,4 +17,4 @@ title: Experiència
       <li>Desenvolupament de proves d'acceptació amb <a href="https://python.org" target="_blank">Python</a> i la tecnologia de <a href="https://robotframework.org" target="_blank">Robot Framework</a>.</li>
     </ul>
   </article>
-</section>
+</div>

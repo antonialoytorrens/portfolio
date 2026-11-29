@@ -595,7 +595,12 @@ int article_prelude(const char *text, size_t len, const char *source,
 		strvec_free(vals);
 		return -1;
 	}
-	buf_str(&b, "<article data-sblg-article=\"1\"");
+	/* Pages (no date) use div so templates can wrap them in <article> with an h1.
+	 * Dated posts stay <article> for sblg metadata and semantics. */
+	if (fm.date && fm.date[0])
+		buf_str(&b, "<article data-sblg-article=\"1\"");
+	else
+		buf_str(&b, "<div data-sblg-article=\"1\"");
 	write_known(&b, source, lang, &fm);
 	write_extra(&b, keys, vals);
 	buf_str(&b, ">\n");

@@ -39,6 +39,7 @@
 
 html {
     overflow: scroll;
+    font-size: 100%;
     background: #FFFFFF;
     background: var(--color-bg);
 }
@@ -46,7 +47,7 @@ html {
 body {
     position: relative;
     font-family: "Roboto", "Helvetica Neue", Helvetica, Arial, sans-serif;
-    font-size: 16px;
+    font-size: 1rem;
     line-height: 1.4;
     color: #666666;
     color: var(--color-text);
@@ -61,13 +62,13 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 h1 {
-    font-size: 56px;
+    font-size: 3.5rem;
     color: #FFFFFF;
     color: var(--color-on-accent);
 }
 
 h2 {
-    font-size: 30px;
+    font-size: 1.875rem;
     font-weight: bold;
     margin-bottom: 40px;
 }
@@ -77,19 +78,19 @@ h3, h4, h5, h6 {
 }
 
 h3 {
-    font-size: 24px;
+    font-size: 1.5rem;
 }
 
 h4 {
-    font-size: 20px;
+    font-size: 1.25rem;
 }
 
 h5 {
-    font-size: 18px;
+    font-size: 1.125rem;
 }
 
 h6 {
-    font-size: 16px;
+    font-size: 1rem;
 }
 
 code {
@@ -170,7 +171,7 @@ body[data-lang="en"] .lang-en {
     color: var(--color-tag-text);
     padding: 3px 8px;
     margin: 0 4px 4px 0;
-    font-size: 13px;
+    font-size: 0.8125rem;
     border: 1px solid #E0E0E0;
     border-color: var(--color-tag-border);
     text-decoration: none;
@@ -204,8 +205,12 @@ body[data-lang="en"] .lang-en {
 
 /* -------- LAYOUT -------- */
 
-body > header {
-    /* Clears the absolutely positioned .sitenav (padding + two lines). */
+.page-header {
+    /* Full-bleed banner; clears the absolutely positioned .sitenav. */
+    width: 100vw;
+    margin-left: calc(50% - 50vw);
+    margin-right: calc(50% - 50vw);
+    margin-bottom: 32px;
     padding-top: 72px;
     padding-bottom: 16px;
     background-color: #D93B00;
@@ -224,21 +229,21 @@ body > header {
     background-color: var(--color-header-bg);
 }
 
-.sitenav p, body > header h1 {
+.sitenav p, .page-header h1 {
     max-width: 1200px;
     margin: auto;
     padding: 0 16px;
 }
 
 .sitenav p {
-    font-size: 18px;
+    font-size: 1.125rem;
     line-height: 1.4;
     text-align: right;
 }
 
 main {
     max-width: 1200px;
-    margin: 32px auto;
+    margin: 0 auto 32px;
     padding: 0 16px;
 }
 
@@ -301,7 +306,7 @@ aside {
     font-style: italic;
     color: #595959;
     color: var(--color-muted);
-    font-size: 17px;
+    font-size: 1.0625rem;
     line-height: 1.7;
     margin-bottom: 32px;
     padding-bottom: 24px;
@@ -319,7 +324,7 @@ aside {
 }
 
 .latest-posts h2 {
-    font-size: 24px;
+    font-size: 1.5rem;
     margin-bottom: 16px;
     color: #000000;
     color: var(--color-body);
@@ -482,7 +487,7 @@ aside {
 }
 
 .post-item h2 {
-    font-size: 20px;
+    font-size: 1.25rem;
     margin: 0 0 8px 0;
 }
 
@@ -500,7 +505,7 @@ aside {
 }
 
 .post-item time {
-    font-size: 14px;
+    font-size: 0.875rem;
     color: #595959;
     color: var(--color-muted);
     display: block;
@@ -509,7 +514,7 @@ aside {
 
 .post-tags {
     margin: 8px 0;
-    font-size: 14px;
+    font-size: 0.875rem;
 }
 
 .tag {
@@ -521,7 +526,7 @@ aside {
     padding: 3px 8px;
     margin: 0 4px 4px 0;
     text-decoration: none;
-    font-size: 13px;
+    font-size: 0.8125rem;
     border: 1px solid #E0E0E0;
     border-color: var(--color-tag-border);
 }
@@ -613,7 +618,7 @@ aside {
 }
 
 .listing h2 {
-    font-size: 20px;
+    font-size: 1.25rem;
     color: #003070;
     color: var(--color-heading);
     margin-bottom: 8px;
@@ -701,7 +706,7 @@ aside {
 
 .project-content h3 {
     margin-bottom: 8px;
-    font-size: 24px;
+    font-size: 1.5rem;
     color: #003070;
     color: var(--color-heading);
 }
@@ -737,7 +742,7 @@ aside {
 }
 
 @media screen and (max-width: 36em) {
-    body > header {
+    .page-header {
         padding-top: 98px;
     }
 }

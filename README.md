@@ -28,6 +28,7 @@ source language.
 | `sonar-scanner`  | upload the reports (`make sonarqube`)                 |
 | Unlighthouse     | `make lighthouse` (npm global in `portfolio-ci` image)|
 | Chrome/Chromium  | headless browser for Unlighthouse                     |
+| Java (JRE 17+)   | Nu Html Checker (`make validate`); jar in `portfolio-ci` image |
 | ImageMagick      | `make optimize-images` (raw `media/` → GIF)           |
 
 `make` compiles the C tools, then `bin/build` runs the site build. Article
@@ -48,7 +49,9 @@ make coverage   # Cobertura XML in build/report/
 make scan-sonar # cppcheck, clang-tidy and flawfinder reports
 make run        # serve public/ with mini_httpd (SERVE_HOST/SERVE_PORT or HOST/PORT)
 make lighthouse # Unlighthouse crawl from /ca/ (ephemeral port; perf, a11y, best-practices, seo)
-make sonarqube  # cxx reports, coverage, lighthouse, then sonar-scanner
+make validate   # W3C Nu Html Checker (vnu) on public/; fails on errors
+make vnu-sonar  # same as validate but soft-fail; writes Sonar external issues
+make sonarqube  # cxx reports, coverage, lighthouse, vnu, then sonar-scanner
 make serve      # build, then serve public/ at http://127.0.0.1:8080
 make clean      # remove public/, .work/, build/ and the compiled binaries
 make rsync REMOTE_HOST=… REMOTE_USER=… REMOTE_PATH=…   # deploy

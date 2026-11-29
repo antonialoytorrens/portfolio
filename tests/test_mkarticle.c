@@ -41,7 +41,7 @@ static void test_nobody(void)
 	size_t off = 99;
 
 	TEST_ASSERT_EQUAL_INT(0, article_prelude(text, strlen(text), NULL, NULL, &pre, &off));
-	TEST_ASSERT_EQUAL_STRING("<article data-sblg-article=\"1\">\n", pre);
+	TEST_ASSERT_EQUAL_STRING("<div data-sblg-article=\"1\">\n", pre);
 	TEST_ASSERT_EQUAL_UINT(0, off);
 	free(pre);
 }
@@ -67,10 +67,12 @@ static void test_more(void)
 	TEST_ASSERT_EQUAL_UINT(0, off);
 	free(pre);
 	TEST_ASSERT_EQUAL_INT(0, article_prelude(quoted, strlen(quoted), "", "en", &pre, &off));
+	TEST_ASSERT_NOT_NULL(strstr(pre, "<div data-sblg-article=\"1\""));
 	TEST_ASSERT_NOT_NULL(strstr(pre, "Say &quot;hi&quot; &gt;"));
 	TEST_ASSERT_NULL(strstr(pre, "data-sblg-source"));
 	free(pre);
 	TEST_ASSERT_EQUAL_INT(0, article_prelude(empty, strlen(empty), NULL, "en", &pre, &off));
+	TEST_ASSERT_NOT_NULL(strstr(pre, "<div data-sblg-article=\"1\""));
 	TEST_ASSERT_NOT_NULL(strstr(pre, "data-sblg-datetime=\"\""));
 	free(pre);
 

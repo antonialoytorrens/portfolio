@@ -38,7 +38,7 @@ PROF_DIR    = $(BUILD_DIR)/prof
 COMPILE_DB  = $(BUILD_DIR)/compile_commands.json
 LH_DIR      = $(REPORT_DIR)/lh
 
-C_SRC = tools/build.c tools/mkarticle.c tools/lhtosonar.c \
+C_SRC = tools/build.c tools/mkarticle.c tools/lhtosonar.c tools/vnutosonar.c \
 	tools/util.c tools/kv.c tools/fs.c tools/proc.c
 C_OBJ = $(patsubst tools/%.c,$(OBJ_DIR)/%.o,$(C_SRC))
 
@@ -62,7 +62,11 @@ OPTIMIZED_IMGS := $(foreach s,$(IMG_SOURCES),$(IMG_DST)/$(patsubst $(IMG_SRC)/%,
 
 .PHONY: all assets build-one clean serve run rsync help test update-external \
 	docker-build dockershell sonarqube coverage scan-cppcheck scan-clang-tidy \
-	scan-flawfinder scan-sonar lighthouse lighthouse-ci lh-sonar optimize-images
+	scan-flawfinder scan-sonar lighthouse lighthouse-ci lh-sonar \
+	validate vnu-sonar optimize-images
+
+VNU_JAR ?= /usr/local/share/vnu/vnu.jar
+JAVA    ?= java
 
 all: bin/build bin/mkarticle
 	./bin/build all
@@ -75,7 +79,8 @@ build-one: bin/build bin/mkarticle
 
 clean:
 	rm -rf $(PUBLIC_DIR) $(WORK_DIR) $(BUILD_DIR)
-	rm -f bin/build bin/mkarticle bin/lhtosonar $(TEST_BINS) $(COV_BINS)
+	rm -f bin/build bin/mkarticle bin/lhtosonar bin/vnutosonar \
+		$(TEST_BINS) $(COV_BINS)
 
 serve: bin/build bin/mkarticle
 	./bin/build serve
@@ -100,7 +105,9 @@ help: bin/build
 	@echo "make run              serve public/ with mini_httpd (HOST/PORT)"
 	@echo "make lighthouse       Unlighthouse crawl (ephemeral port)"
 	@echo "make lighthouse-ci    Unlighthouse crawl in CI mode (for sonarqube)"
-	@echo "make sonarqube        cxx reports, coverage, lighthouse-ci, sonar-scanner"
+	@echo "make validate         W3C Nu Html Checker (vnu) on public/"
+	@echo "make vnu-sonar        validate soft + Sonar external issues"
+	@echo "make sonarqube        cxx reports, coverage, lighthouse, vnu, sonar-scanner"
 	@echo "make update-external  refresh external dependencies"
 	@echo "make docker-build     build portfolio-ci image"
 	@echo "make dockershell      shell in portfolio-ci container"
@@ -194,7 +201,19 @@ lighthouse-ci: lighthouse
 lh-sonar: lighthouse-ci bin/lhtosonar
 	./bin/lhtosonar
 
-sonarqube: scan-sonar coverage lh-sonar
+validate: all bin/vnutosonar | $(REPORT_DIR)
+	@test -f "$(VNU_JAR)" || { echo "missing $(VNU_JAR); use make dockershell or set VNU_JAR" >&2; exit 1; }
+	$(JAVA) -jar "$(VNU_JAR)" --skip-non-html --stdout --format json --exit-zero-always \
+		$(PUBLIC_DIR) > $(REPORT_DIR)/vnu.json
+	./bin/vnutosonar
+
+vnu-sonar: all bin/vnutosonar | $(REPORT_DIR)
+	@test -f "$(VNU_JAR)" || { echo "missing $(VNU_JAR); use make dockershell or set VNU_JAR" >&2; exit 1; }
+	$(JAVA) -jar "$(VNU_JAR)" --skip-non-html --stdout --format json --exit-zero-always \
+		$(PUBLIC_DIR) > $(REPORT_DIR)/vnu.json
+	./bin/vnutosonar --soft
+
+sonarqube: scan-sonar coverage lh-sonar vnu-sonar
 	$(SONAR_SCANNER) \
 		-Dsonar.host.url=$(SONAR_HOST_URL) \
 		-Dsonar.token=$(SONAR_TOKEN) \
@@ -233,6 +252,9 @@ bin/mkarticle: $(OBJ_DIR)/mkarticle.o $(LIB_OBJ) | bin
 	$(CC) -o $@ $^ $(CJSON_LIBS)
 
 bin/lhtosonar: $(OBJ_DIR)/lhtosonar.o $(LIB_OBJ) | bin
+	$(CC) -o $@ $^ $(CJSON_LIBS)
+
+bin/vnutosonar: $(OBJ_DIR)/vnutosonar.o $(LIB_OBJ) | bin
 	$(CC) -o $@ $^ $(CJSON_LIBS)
 
 bin/test_%: tests/test_%.c $(UTIL) tools/util.h $(UNITY) | bin
