@@ -44,6 +44,7 @@ RUN apt-get update \
 	sonar-scanner \
 	vnu \
 	lcov2cobertura \
+	biome \
 	&& apt-get clean && rm -rf /var/lib/apt/lists/* \
 	&& useradd --create-home --shell /bin/bash builder \
 	&& mkdir -p /workspace \

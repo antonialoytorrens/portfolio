@@ -15,6 +15,7 @@ CPPCHECK       ?= cppcheck
 FLAWFINDER     ?= flawfinder
 LCOV2COBERTURA ?= lcov2xml
 SONAR_SCANNER  ?= sonar-scanner
+BIOME          ?= biome
 MINI_HTTPD     ?= mini_httpd
 HOST           ?= $(or $(SERVE_HOST),127.0.0.1)
 PORT           ?= $(or $(SERVE_PORT),8080)
@@ -63,7 +64,7 @@ OPTIMIZED_IMGS := $(foreach s,$(IMG_SOURCES),$(IMG_DST)/$(patsubst $(IMG_SRC)/%,
 .PHONY: all assets build-one clean serve run rsync help test update-external \
 	docker-build dockershell sonarqube coverage scan-cppcheck scan-clang-tidy \
 	scan-flawfinder scan-sonar lighthouse lighthouse-ci lh-sonar \
-	validate vnu-sonar optimize-images
+	validate vnu-sonar biome-sonar optimize-images
 
 VNU ?= vnu
 
@@ -106,7 +107,8 @@ help: bin/build
 	@echo "make lighthouse-ci    Unlighthouse crawl in CI mode (for sonarqube)"
 	@echo "make validate         W3C Nu Html Checker (vnu) on public/"
 	@echo "make vnu-sonar        validate soft + Sonar external issues"
-	@echo "make sonarqube        cxx reports, coverage, lighthouse, vnu, sonar-scanner"
+	@echo "make biome-sonar      Biome CI soft + SARIF for SonarQube"
+	@echo "make sonarqube        cxx reports, coverage, lighthouse, vnu, biome, sonar-scanner"
 	@echo "make update-external  refresh external dependencies"
 	@echo "make docker-build     build portfolio-ci image"
 	@echo "make dockershell      shell in portfolio-ci container"
@@ -210,7 +212,10 @@ vnu-sonar: all bin/vnutosonar | $(REPORT_DIR)
 		$(PUBLIC_DIR) > $(REPORT_DIR)/vnu.json
 	./bin/vnutosonar --soft
 
-sonarqube: scan-sonar coverage lh-sonar vnu-sonar
+biome-sonar: | $(REPORT_DIR)
+	-$(BIOME) ci --reporter=sarif --reporter-file=$(REPORT_DIR)/biome.sarif
+
+sonarqube: scan-sonar coverage lh-sonar vnu-sonar biome-sonar
 	$(SONAR_SCANNER) \
 		-Dsonar.host.url=$(SONAR_HOST_URL) \
 		-Dsonar.token=$(SONAR_TOKEN) \
