@@ -246,15 +246,25 @@ static void layout(const char *root, int posts, int head_en, const char *ca_json
 		"</html>\n", 0);
 	lay(root, "templates/partials/postitem.html", "<li>item</li>\n", 0);
 	lay(root, "templates/index.html", "@@home_intro@@\n@@post_item@@\n", 0);
-	lay(root, "templates/page.html", "page\n", 0);
+	lay(root, "templates/listing.html", "@@item@@\n", 0);
+	lay(root, "templates/projects.html", "@@item@@\n", 0);
+	lay(root, "templates/partials/item-education.html", "<li>e</li>\n", 0);
+	lay(root, "templates/partials/item-projects.html", "<li>p</li>\n", 0);
+	lay(root, "templates/partials/item-experience.html", "<li>x</li>\n", 0);
 	lay(root, "templates/blog.html", "@@post_item@@\n", 0);
 	lay(root, "templates/post.html", "post\n", 0);
 	lay(root, "templates/tag.html", "@@post_item@@\n", 0);
 	lay(root, "templates/atom.in.xml", "<feed>@@lang@@</feed>\n", 0);
 	lay(root, "content/ca/index.md", "hello\n", 0);
-	lay(root, "content/ca/education.md", "hello\n", 0);
-	lay(root, "content/ca/projects.md", "hello\n", 0);
-	lay(root, "content/ca/experience.md", "hello\n", 0);
+	rel(root, "content/ca/education", path, sizeof path);
+	TEST_ASSERT_EQUAL_INT(0, mkdir_p(path));
+	lay(root, "content/ca/education/10-a.md", "hello\n", 0);
+	rel(root, "content/ca/projects", path, sizeof path);
+	TEST_ASSERT_EQUAL_INT(0, mkdir_p(path));
+	lay(root, "content/ca/projects/10-a.md", "hello\n", 0);
+	rel(root, "content/ca/experience", path, sizeof path);
+	TEST_ASSERT_EQUAL_INT(0, mkdir_p(path));
+	lay(root, "content/ca/experience/10-a.md", "hello\n", 0);
 	if (posts == POSTS_CA || posts == POSTS_FALLBACK) {
 		lay(root, "content/ca/blog/hola.md", "hello\n", 0);
 		lay(root, "content/ca/blog/notes.txt", "no\n", 0);
@@ -718,6 +728,28 @@ static void test_mkarticle_ok(void)
 	free(root);
 }
 
+static void test_mkarticle_item(void)
+{
+	char *root = new_root();
+	char md[4096];
+	char out[4096];
+	char *av[] = {mk_bin, md, "--item", "-o", out, NULL};
+	char *text;
+
+	layout(root, POSTS_NONE, 1, json_ok);
+	rel(root, "in.md", md, sizeof md);
+	rel(root, "out.xml", out, sizeof out);
+	put_text(md, "---\nurl: https://x.test/?a=1&b=2\n---\nbody\n");
+	expect(root, av, opt_site("ca", "ca", NULL), 0);
+	text = read_file(out, NULL);
+	TEST_ASSERT_NOT_NULL(text);
+	TEST_ASSERT_NOT_NULL(strstr(text, "data-sblg-set-url=\"https://x.test/?a=1&amp;amp;b=2\""));
+	TEST_ASSERT_NOT_NULL(strstr(text, "<aside>\n<p>hi</p>\n</aside>\n</div>\n"));
+	free(text);
+	TEST_ASSERT_EQUAL_INT(0, rm_rf(root));
+	free(root);
+}
+
 static void test_mkarticle_errors(void)
 {
 	char *root = new_root();
@@ -782,6 +814,7 @@ int main(void)
 	RUN_TEST(test_build_stub_errors);
 	RUN_TEST(test_build_late_errors);
 	RUN_TEST(test_mkarticle_ok);
+	RUN_TEST(test_mkarticle_item);
 	RUN_TEST(test_mkarticle_errors);
 	return UNITY_END();
 }

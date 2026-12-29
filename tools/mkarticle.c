@@ -8,7 +8,7 @@
 
 static void usage(void)
 {
-	die("usage: mkarticle <input.md> [-o out.xml] [--source path] [--lang ca|es|en]");
+	die("usage: mkarticle <input.md> [-o out.xml] [--source path] [--lang ca|es|en] [--item]");
 }
 
 static int take_opt(const char *flag, int argc, char **argv, int *i, const char **dst)
@@ -20,7 +20,7 @@ static int take_opt(const char *flag, int argc, char **argv, int *i, const char 
 }
 
 static void parse_args(int argc, char **argv, const char **src, const char **outpath,
-	const char **source, const char **lang)
+	const char **source, const char **lang, int *item)
 {
 	int i;
 
@@ -28,6 +28,7 @@ static void parse_args(int argc, char **argv, const char **src, const char **out
 	*outpath = NULL;
 	*source = NULL;
 	*lang = NULL;
+	*item = 0;
 	for (i = 1; i < argc; i++) {
 		if (take_opt("-o", argc, argv, &i, outpath))
 			continue;
@@ -35,6 +36,10 @@ static void parse_args(int argc, char **argv, const char **src, const char **out
 			continue;
 		if (take_opt("--lang", argc, argv, &i, lang))
 			continue;
+		if (strcmp(argv[i], "--item") == 0) {
+			*item = 1;
+			continue;
+		}
 		if (argv[i][0] == '-')
 			usage();
 		*src = argv[i];
@@ -60,7 +65,46 @@ static char *join_html(const char *pre, const char *html, size_t hlen, size_t *t
 	return doc;
 }
 
-static char *render_doc(const char *src, const char *source, const char *lang, size_t *total)
+/*
+ * Items are shown through sblg listings, where ${sblg-aside} is the only way to
+ * get the body. Listings also print front matter values without re-escaping
+ * them, so escape the ampersands in the prelude a second time.
+ */
+static char *item_prelude(const char *pre)
+{
+	static const char open[] = "<aside>\n";
+	char *out = malloc(strlen(pre) * 5 + sizeof open);
+	char *w = out;
+
+	if (!out)
+		die("oom");
+	for (; *pre; pre++) {
+		*w++ = *pre;
+		if (*pre == '&') {
+			memcpy(w, "amp;", 4);
+			w += 4;
+		}
+	}
+	memcpy(w, open, sizeof open);
+	return out;
+}
+
+static char *wrap_body(char *html, size_t *hlen)
+{
+	static const char close[] = "</aside>\n";
+	char *out = malloc(*hlen + sizeof close);
+
+	if (!out)
+		die("oom");
+	memcpy(out, html, *hlen);
+	memcpy(out + *hlen, close, sizeof close);
+	*hlen += sizeof close - 1;
+	free(html);
+	return out;
+}
+
+static char *render_doc(const char *src, const char *source, const char *lang, int item,
+	size_t *total)
 {
 	size_t len = 0;
 	char *text = read_file(src, &len);
@@ -92,6 +136,13 @@ static char *render_doc(const char *src, const char *source, const char *lang, s
 	unlink(tmpl);
 	if (rc != 0)
 		die("lowdown %s", src);
+	if (item) {
+		char *wrapped = item_prelude(pre);
+
+		free(pre);
+		pre = wrapped;
+		html = wrap_body(html, &hlen);
+	}
 	doc = join_html(pre, html, hlen, total);
 	free(text);
 	free(pre);
@@ -118,9 +169,10 @@ int main(int argc, char **argv)
 	const char *lang;
 	char *doc;
 	size_t total = 0;
+	int item;
 
-	parse_args(argc, argv, &src, &outpath, &source, &lang);
-	doc = render_doc(src, source, lang, &total);
+	parse_args(argc, argv, &src, &outpath, &source, &lang, &item);
+	doc = render_doc(src, source, lang, item, &total);
 	emit_doc(outpath, doc, total);
 	free(doc);
 	return 0;

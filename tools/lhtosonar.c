@@ -60,9 +60,11 @@ static const char *file_for_path(const char *path)
 	if (strstr(path, "/blog/"))
 		return blog_file(path);
 	/* /ca/, /es/, /en/ index or section pages */
+	if (strstr(path, "/project") || strstr(path, "/proyect"))
+		return "templates/projects.html";
 	if (path_has_any(path, PAGE_MARKERS,
 	    sizeof PAGE_MARKERS / sizeof PAGE_MARKERS[0]))
-		return "templates/page.html";
+		return "templates/listing.html";
 	return DEFAULT_FILE;
 }
 

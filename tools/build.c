@@ -442,20 +442,21 @@ static void run_mk(char **argv)
 		die("mkarticle %s", argv[1]);
 }
 
-static strvec *load_posts(const char *lang, char *blogdir, size_t n)
+/* Markdown files of content/<lang>/<sub>, or of the source language if none. */
+static strvec *load_dir(const char *lang, const char *sub, char *dir, size_t n)
 {
-	strvec *posts;
+	strvec *list;
 
-	pathf(blogdir, n, "%s/%s/blog", C.content, lang);
-	posts = list_md(blogdir);
-	if (posts && strvec_len(posts) > 0)
-		return posts;
-	strvec_free(posts);
-	pathf(blogdir, n, "%s/%s/blog", C.content, C.srclang);
-	posts = list_md(blogdir);
-	if (!posts)
+	pathf(dir, n, "%s/%s/%s", C.content, lang, sub);
+	list = list_md(dir);
+	if (list && strvec_len(list) > 0)
+		return list;
+	strvec_free(list);
+	pathf(dir, n, "%s/%s/%s", C.content, C.srclang, sub);
+	list = list_md(dir);
+	if (!list)
 		return strvec_new();
-	return posts;
+	return list;
 }
 
 static void render_posts(const char *lang, const char *blogdir, const char *sb,
@@ -532,51 +533,82 @@ static void build_home(const char *lang, const char *sb, const char *item,
 	kv_free(page);
 }
 
+/* One XML fragment per Markdown file in content/<lang>/<name>/. */
+static void render_items(const char *lang, const char *name, strvec *frags)
+{
+	char srcdir[PATH_MAX];
+	char dir[PATH_MAX];
+	strvec *list = load_dir(lang, name, srcdir, sizeof srcdir);
+	size_t i;
+
+	if (!strvec_len(list))
+		die("no content in %s", srcdir);
+	pathf(dir, sizeof dir, "%s/%s/%s", C.work, lang, name);
+	must_mkdir(dir);
+	for (i = 0; i < strvec_len(list); i++) {
+		char base[256];
+		char md[PATH_MAX];
+		char xml[PATH_MAX];
+		char *args[8];
+
+		stem(strvec_get(list, i), base, sizeof base);
+		pathf(md, sizeof md, "%s/%s", srcdir, strvec_get(list, i));
+		pathf(xml, sizeof xml, "%s/%s.xml", dir, base);
+		args[0] = C.mkart;
+		args[1] = md;
+		args[2] = "--item";
+		args[3] = "--lang";
+		args[4] = (char *)lang;
+		args[5] = "-o";
+		args[6] = xml;
+		args[7] = NULL;
+		run_mk(args);
+		strvec_push(frags, xml);
+	}
+	strvec_free(list);
+}
+
 static void build_sections(const char *lang, const char *sb,
 	const char *se, const char *sp, const char *sx)
 {
 	const char *names[] = {"education", "projects", "experience"};
+	const char *tpls[] = {"listing", "projects", "listing"};
 	const char *slugs[] = {se, sp, sx};
 	kvmap *jm = lang_map(lang);
 	size_t pi;
-	char *cflag[1];
 
-	cflag[0] = "-c";
 	for (pi = 0; pi < 3; pi++) {
 		char dir[PATH_MAX];
-		char md[PATH_MAX];
-		char xml[PATH_MAX];
-		char *one[1];
-		char *args[8];
+		char item[PATH_MAX];
 		char work[PATH_MAX];
 		char out[PATH_MAX];
 		char key[64];
 		const char *tt;
 		const char *td;
+		strvec *frags = strvec_new();
+		char **files;
+		size_t nfiles;
+		inject_item inj[1];
 		kvmap *page;
 
 		pathf(dir, sizeof dir, "%s/%s/%s", C.public_dir, lang, slugs[pi]);
 		must_mkdir(dir);
-		pagesrc(lang, names[pi], md, sizeof md);
-		pathf(xml, sizeof xml, "%s/%s/page-%s.xml", C.work, lang, names[pi]);
-		args[0] = C.mkart;
-		args[1] = md;
-		args[2] = "--lang";
-		args[3] = (char *)lang;
-		args[4] = "-o";
-		args[5] = xml;
-		args[6] = NULL;
-		run_mk(args);
+		render_items(lang, names[pi], frags);
+		files = frag_files(frags, &nfiles);
 		snprintf(key, sizeof key, "title.%s", names[pi]);
 		tt = need(jm, key);
 		snprintf(key, sizeof key, "desc.%s", names[pi]);
 		td = need(jm, key);
 		page = page_new(names[pi], tt, tt, td, names[pi]);
-		one[0] = xml;
+		pathf(item, sizeof item, "%s/partials/item-%s.html", C.templates, names[pi]);
+		inj[0].key = "item";
+		inj[0].path = item;
 		pathf(work, sizeof work, "%s/%s/tmpl-%s.html", C.work, lang, names[pi]);
 		pathf(out, sizeof out, "%s/index.html", dir);
-		publish(lang, sb, "page", work, out, 0, cflag, 1, one, 1, NULL, 0, page);
+		publish(lang, sb, tpls[pi], work, out, 0, NULL, 0, files, nfiles, inj, 1, page);
 		kv_free(page);
+		free(files);
+		strvec_free(frags);
 	}
 }
 
@@ -768,7 +800,7 @@ static void build_one(const char *lang)
 	pathf(dir, sizeof dir, "%s/%s", C.public_dir, lang);
 	must_mkdir(dir);
 
-	posts = load_posts(lang, blogdir, sizeof blogdir);
+	posts = load_dir(lang, "blog", blogdir, sizeof blogdir);
 	frags = strvec_new();
 	render_posts(lang, blogdir, sb, posts, frags);
 	files = frag_files(frags, &nfiles);

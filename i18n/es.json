@@ -29,6 +29,10 @@
   "desc.experience": "Experiencia profesional como programador y desarrollador.",
   "desc.tag": "Entradas del blog etiquetadas con",
 
+  "projects.opensource": "Contribuciones Open Source",
+  "projects.web": "Desarrollo Web",
+  "projects.academic": "Académicos",
+
   "latest_posts": "Últimas entradas",
   "view_all_posts": "Ver todas las entradas",
   "read_more": "Leer más",
