@@ -636,6 +636,23 @@ static void append_tag_link(buf *b, const char *tag, size_t tlen,
 	buf_str(b, "</a>");
 }
 
+/* Removes, in place, the previous/next links that have no target. */
+void drop_empty_nav(char *html)
+{
+	static const char open[] = "<p class=\"post-nav \">";
+	static const char close[] = "</p>";
+	char *start = html;
+
+	while ((start = strstr(start, open)) != NULL) {
+		const char *end = strstr(start, close);
+
+		if (!end)
+			return;
+		end += sizeof close - 1;
+		memmove(start, end, strlen(end) + 1);
+	}
+}
+
 int linkify(const char *in, const char *lang, const char *slug, char **out)
 {
 	static const char open[] = "<span class=\"sblg-tag\">";

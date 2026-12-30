@@ -553,6 +553,10 @@ aside {
     margin-top: 32px;
 }
 
+.post-nav {
+    margin-bottom: 16px;
+}
+
 .btn {
     display: inline-block;
     padding: 12px 24px;

@@ -381,6 +381,7 @@ static void linkify_file(const char *path, const char *lang, const char *slug)
 	char *out = NULL;
 	char tmp[PATH_MAX];
 
+	drop_empty_nav(in);
 	if (linkify(in, lang, slug, &out) != 0)
 		die("linkify %s", path);
 	pathf(tmp, sizeof tmp, "%s.tmp", path);
@@ -685,14 +686,15 @@ static void build_post_pages(const char *lang, const char *sb, char **files, siz
 {
 	char dir[PATH_MAX];
 	size_t i;
-	char *cflag[1];
+	char *cflag[2];
 
 	pathf(dir, sizeof dir, "%s/%s/%s/post", C.public_dir, lang, sb);
 	must_mkdir(dir);
-	cflag[0] = "-c";
+	/* -C: show one post, but read them all to know its neighbours. */
+	cflag[0] = "-C";
 	for (i = 0; i < nfiles; i++) {
 		char stemname[256];
-		char *one[1];
+		char source[PATH_MAX];
 		char work[PATH_MAX];
 		char out[PATH_MAX];
 		kvmap *page;
@@ -701,10 +703,12 @@ static void build_post_pages(const char *lang, const char *sb, char **files, siz
 		page = page_new("blog", "${sblg-title}", "${sblg-titletext}",
 			"${sblg-aside}", "blog");
 		selfurls_post(page, stemname);
-		one[0] = files[i];
+		/* sblg knows each post by the --source that render_posts gave it. */
+		pathf(source, sizeof source, "%s/post/%s.html", sb, stemname);
+		cflag[1] = source;
 		pathf(work, sizeof work, "%s/%s/tmpl-post.html", C.work, lang);
 		pathf(out, sizeof out, "%s/%s.html", dir, stemname);
-		publish(lang, sb, "post", work, out, 1, cflag, 1, one, 1, NULL, 0, page);
+		publish(lang, sb, "post", work, out, 1, cflag, 2, files, nfiles, NULL, 0, page);
 		kv_free(page);
 	}
 }

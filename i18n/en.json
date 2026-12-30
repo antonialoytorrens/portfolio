@@ -39,6 +39,8 @@
   "view_all_posts": "View all posts",
   "read_more": "Read more",
   "tags_label": "Tags:",
+  "post.prev": "Previous post",
+  "post.next": "Next post",
   "back_to_blog": "Back to blog",
 
   "tag.heading": "Tag:",

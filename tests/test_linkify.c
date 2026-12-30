@@ -74,11 +74,22 @@ static void test_tags(void)
 	strvec_free(NULL);
 }
 
+static void test_drop_empty_nav(void)
+{
+	char html[] = "a<p class=\"post-nav \"><a>x</a></p>b"
+		"<p class=\"post-nav sblg-next-has\"><a>y</a></p>";
+
+	drop_empty_nav(html);
+	TEST_ASSERT_EQUAL_STRING(
+		"ab<p class=\"post-nav sblg-next-has\"><a>y</a></p>", html);
+}
+
 int main(void)
 {
 	UNITY_BEGIN();
 	RUN_TEST(test_link);
 	RUN_TEST(test_edges);
 	RUN_TEST(test_tags);
+	RUN_TEST(test_drop_empty_nav);
 	return UNITY_END();
 }
