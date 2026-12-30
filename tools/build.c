@@ -402,6 +402,14 @@ static kvmap *publish_map(const char *lang, kvmap *page)
 	if (kv_put(map, "lang", lang) != 0 || kv_put(map, "author", C.author) != 0 ||
 		kv_put(map, "year", C.year) != 0)
 		die("oom");
+	/* Values for aria-current in the language switcher. */
+	for (int i = 0; i < C.nlang; i++) {
+		char key[64];
+
+		snprintf(key, sizeof key, "current.%s", C.langv[i]);
+		if (kv_put(map, key, strcmp(C.langv[i], lang) == 0 ? "page" : "false") != 0)
+			die("oom");
+	}
 	if (kv_merge(map, page) != 0)
 		die("oom");
 	return map;
@@ -568,48 +576,72 @@ static void render_items(const char *lang, const char *name, strvec *frags)
 	strvec_free(list);
 }
 
-static void build_sections(const char *lang, const char *sb,
-	const char *se, const char *sp, const char *sx)
+static void build_projects(const char *lang, const char *sb, const char *sp)
 {
-	const char *names[] = {"education", "projects", "experience"};
-	const char *tpls[] = {"listing", "projects", "listing"};
-	const char *slugs[] = {se, sp, sx};
+	char dir[PATH_MAX];
+	char item[PATH_MAX];
+	char work[PATH_MAX];
+	char out[PATH_MAX];
 	kvmap *jm = lang_map(lang);
-	size_t pi;
+	strvec *frags = strvec_new();
+	const char *tt;
+	char **files;
+	size_t nfiles;
+	inject_item inj[1];
+	kvmap *page;
 
-	for (pi = 0; pi < 3; pi++) {
-		char dir[PATH_MAX];
-		char item[PATH_MAX];
-		char work[PATH_MAX];
-		char out[PATH_MAX];
-		char key[64];
-		const char *tt;
-		const char *td;
-		strvec *frags = strvec_new();
-		char **files;
-		size_t nfiles;
-		inject_item inj[1];
-		kvmap *page;
+	pathf(dir, sizeof dir, "%s/%s/%s", C.public_dir, lang, sp);
+	must_mkdir(dir);
+	render_items(lang, "projects", frags);
+	files = frag_files(frags, &nfiles);
+	tt = need(jm, "title.projects");
+	page = page_new("projects", tt, tt, need(jm, "desc.projects"), "projects");
+	pathf(item, sizeof item, "%s/partials/item-projects.html", C.templates);
+	inj[0].key = "item";
+	inj[0].path = item;
+	pathf(work, sizeof work, "%s/%s/tmpl-projects.html", C.work, lang);
+	pathf(out, sizeof out, "%s/index.html", dir);
+	publish(lang, sb, "projects", work, out, 0, NULL, 0, files, nfiles, inj, 1, page);
+	kv_free(page);
+	free(files);
+	strvec_free(frags);
+}
 
-		pathf(dir, sizeof dir, "%s/%s/%s", C.public_dir, lang, slugs[pi]);
-		must_mkdir(dir);
-		render_items(lang, names[pi], frags);
-		files = frag_files(frags, &nfiles);
-		snprintf(key, sizeof key, "title.%s", names[pi]);
-		tt = need(jm, key);
-		snprintf(key, sizeof key, "desc.%s", names[pi]);
-		td = need(jm, key);
-		page = page_new(names[pi], tt, tt, td, names[pi]);
-		pathf(item, sizeof item, "%s/partials/item-%s.html", C.templates, names[pi]);
-		inj[0].key = "item";
-		inj[0].path = item;
-		pathf(work, sizeof work, "%s/%s/tmpl-%s.html", C.work, lang, names[pi]);
-		pathf(out, sizeof out, "%s/index.html", dir);
-		publish(lang, sb, tpls[pi], work, out, 0, NULL, 0, files, nfiles, inj, 1, page);
-		kv_free(page);
-		free(files);
-		strvec_free(frags);
-	}
+/* content/<lang>/cv.md inside templates/cv.html. */
+static void build_cv(const char *lang, const char *sb, const char *sc)
+{
+	char dir[PATH_MAX];
+	char md[PATH_MAX];
+	char xml[PATH_MAX];
+	char work[PATH_MAX];
+	char out[PATH_MAX];
+	kvmap *jm = lang_map(lang);
+	char *args[7];
+	char *one[1];
+	char *cflag[1];
+	const char *tt;
+	kvmap *page;
+
+	pathf(dir, sizeof dir, "%s/%s/%s", C.public_dir, lang, sc);
+	must_mkdir(dir);
+	pagesrc(lang, "cv", md, sizeof md);
+	pathf(xml, sizeof xml, "%s/%s/page-cv.xml", C.work, lang);
+	args[0] = C.mkart;
+	args[1] = md;
+	args[2] = "--lang";
+	args[3] = (char *)lang;
+	args[4] = "-o";
+	args[5] = xml;
+	args[6] = NULL;
+	run_mk(args);
+	tt = need(jm, "title.cv");
+	page = page_new("cv", tt, tt, need(jm, "desc.cv"), "cv");
+	one[0] = xml;
+	cflag[0] = "-c";
+	pathf(work, sizeof work, "%s/%s/tmpl-cv.html", C.work, lang);
+	pathf(out, sizeof out, "%s/index.html", dir);
+	publish(lang, sb, "cv", work, out, 0, cflag, 1, one, 1, NULL, 0, page);
+	kv_free(page);
 }
 
 static void build_blog_index(const char *lang, const char *sb, const char *item,
@@ -775,9 +807,8 @@ static void build_one(const char *lang)
 {
 	kvmap *jm;
 	const char *sb;
-	const char *se;
 	const char *sp;
-	const char *sx;
+	const char *sc;
 	char dir[PATH_MAX];
 	char blogdir[PATH_MAX];
 	strvec *posts;
@@ -790,9 +821,8 @@ static void build_one(const char *lang)
 		die("usage: make build-one LANG=ca|es|en");
 	jm = lang_map(lang);
 	sb = need(jm, "slug.blog");
-	se = need(jm, "slug.education");
 	sp = need(jm, "slug.projects");
-	sx = need(jm, "slug.experience");
+	sc = need(jm, "slug.cv");
 	printf("==> Building language '%s'\n", lang);
 
 	pathf(dir, sizeof dir, "%s/%s/blog", C.work, lang);
@@ -806,7 +836,8 @@ static void build_one(const char *lang)
 	files = frag_files(frags, &nfiles);
 	pathf(item, sizeof item, "%s/partials/postitem.html", C.templates);
 	build_home(lang, sb, item, files, nfiles);
-	build_sections(lang, sb, se, sp, sx);
+	build_projects(lang, sb, sp);
+	build_cv(lang, sb, sc);
 	build_blog_index(lang, sb, item, files, nfiles);
 	build_post_pages(lang, sb, files, nfiles);
 	build_tag_pages(lang, sb, item, files, nfiles);

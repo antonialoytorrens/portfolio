@@ -21,19 +21,16 @@ static char mk_bin[4096];
 static const char json_ok[] =
 	"{\n"
 	"  \"slug.blog\": \"blog\",\n"
-	"  \"slug.education\": \"education\",\n"
 	"  \"slug.projects\": \"projects\",\n"
-	"  \"slug.experience\": \"experience\",\n"
+	"  \"slug.cv\": \"cv\",\n"
 	"  \"title.home\": \"Home\",\n"
 	"  \"title.blog\": \"Blog\",\n"
-	"  \"title.education\": \"Education\",\n"
 	"  \"title.projects\": \"Projects\",\n"
-	"  \"title.experience\": \"Experience\",\n"
+	"  \"title.cv\": \"CV\",\n"
 	"  \"desc.home\": \"Home description\",\n"
 	"  \"desc.blog\": \"Blog description\",\n"
-	"  \"desc.education\": \"Education description\",\n"
 	"  \"desc.projects\": \"Projects description\",\n"
-	"  \"desc.experience\": \"Experience description\",\n"
+	"  \"desc.cv\": \"CV description\",\n"
 	"  \"desc.tag\": \"Tagged with\",\n"
 	"  \"tag.heading\": \"Tag\"\n"
 	"}\n";
@@ -41,9 +38,8 @@ static const char json_ok[] =
 static const char json_nokey[] =
 	"{\n"
 	"  \"slug.blog\": \"blog\",\n"
-	"  \"slug.education\": \"education\",\n"
 	"  \"slug.projects\": \"projects\",\n"
-	"  \"slug.experience\": \"experience\",\n"
+	"  \"slug.cv\": \"cv\",\n"
 	"  \"title.blog\": \"Blog\",\n"
 	"  \"tag.heading\": \"Tag\"\n"
 	"}\n";
@@ -246,25 +242,18 @@ static void layout(const char *root, int posts, int head_en, const char *ca_json
 		"</html>\n", 0);
 	lay(root, "templates/partials/postitem.html", "<li>item</li>\n", 0);
 	lay(root, "templates/index.html", "@@home_intro@@\n@@post_item@@\n", 0);
-	lay(root, "templates/listing.html", "@@item@@\n", 0);
 	lay(root, "templates/projects.html", "@@item@@\n", 0);
-	lay(root, "templates/partials/item-education.html", "<li>e</li>\n", 0);
 	lay(root, "templates/partials/item-projects.html", "<li>p</li>\n", 0);
-	lay(root, "templates/partials/item-experience.html", "<li>x</li>\n", 0);
+	lay(root, "templates/cv.html", "cv\n", 0);
 	lay(root, "templates/blog.html", "@@post_item@@\n", 0);
 	lay(root, "templates/post.html", "post\n", 0);
 	lay(root, "templates/tag.html", "@@post_item@@\n", 0);
 	lay(root, "templates/atom.in.xml", "<feed>@@lang@@</feed>\n", 0);
 	lay(root, "content/ca/index.md", "hello\n", 0);
-	rel(root, "content/ca/education", path, sizeof path);
-	TEST_ASSERT_EQUAL_INT(0, mkdir_p(path));
-	lay(root, "content/ca/education/10-a.md", "hello\n", 0);
 	rel(root, "content/ca/projects", path, sizeof path);
 	TEST_ASSERT_EQUAL_INT(0, mkdir_p(path));
 	lay(root, "content/ca/projects/10-a.md", "hello\n", 0);
-	rel(root, "content/ca/experience", path, sizeof path);
-	TEST_ASSERT_EQUAL_INT(0, mkdir_p(path));
-	lay(root, "content/ca/experience/10-a.md", "hello\n", 0);
+	lay(root, "content/ca/cv.md", "hello\n", 0);
 	if (posts == POSTS_CA || posts == POSTS_FALLBACK) {
 		lay(root, "content/ca/blog/hola.md", "hello\n", 0);
 		lay(root, "content/ca/blog/notes.txt", "no\n", 0);
@@ -458,7 +447,7 @@ static void test_build_flow(void)
 	TEST_ASSERT_EQUAL_INT(0, access(path, F_OK));
 	rel(root, "public/ca/atom.xml", path, sizeof path);
 	TEST_ASSERT_EQUAL_INT(0, access(path, F_OK));
-	rel(root, "public/ca/education/index.html", path, sizeof path);
+	rel(root, "public/ca/cv/index.html", path, sizeof path);
 	TEST_ASSERT_EQUAL_INT(0, access(path, F_OK));
 
 	expect(root, clean, opt_site("ca", "ca", NULL), 0);
@@ -750,6 +739,31 @@ static void test_mkarticle_item(void)
 	free(root);
 }
 
+static void test_mkarticle_punctuation(void)
+{
+	char *root = new_root();
+	char md[4096];
+	char out[4096];
+	char ld[4096];
+	char *av[] = {mk_bin, md, "-o", out, NULL};
+	char *text;
+
+	layout(root, POSTS_NONE, 1, json_ok);
+	rel(root, "bin/lowdown", ld, sizeof ld);
+	put_exe(ld, "#!/bin/sh\necho '<p>l&rsquo;a &#8217; &amp;rsquo; &amp;</p>'\n");
+	rel(root, "in.md", md, sizeof md);
+	rel(root, "out.xml", out, sizeof out);
+	put_text(md, "body\n");
+	expect(root, av, opt_site("ca", "ca", NULL), 0);
+	text = read_file(out, NULL);
+	TEST_ASSERT_NOT_NULL(text);
+	TEST_ASSERT_NOT_NULL(strstr(text,
+		"<p>l\xe2\x80\x99" "a \xe2\x80\x99 &amp;rsquo; &amp;</p>"));
+	free(text);
+	TEST_ASSERT_EQUAL_INT(0, rm_rf(root));
+	free(root);
+}
+
 static void test_mkarticle_errors(void)
 {
 	char *root = new_root();
@@ -815,6 +829,7 @@ int main(void)
 	RUN_TEST(test_build_late_errors);
 	RUN_TEST(test_mkarticle_ok);
 	RUN_TEST(test_mkarticle_item);
+	RUN_TEST(test_mkarticle_punctuation);
 	RUN_TEST(test_mkarticle_errors);
 	return UNITY_END();
 }

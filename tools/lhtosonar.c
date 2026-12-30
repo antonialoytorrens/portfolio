@@ -29,10 +29,6 @@ static const struct cat_impact IMPACTS[] = {
 	{ "seo", "MAINTAINABILITY", "MEDIUM" },
 };
 
-static const char *PAGE_MARKERS[] = {
-	"/educ", "/experi", "/project", "/proyect",
-};
-
 static const char *blog_file(const char *path)
 {
 	if (strstr(path, "/post/"))
@@ -42,29 +38,17 @@ static const char *blog_file(const char *path)
 	return "templates/blog.html";
 }
 
-static int path_has_any(const char *path, const char *const *markers, size_t n)
-{
-	size_t i;
-
-	for (i = 0; i < n; i++) {
-		if (strstr(path, markers[i]))
-			return 1;
-	}
-	return 0;
-}
-
 static const char *file_for_path(const char *path)
 {
 	if (!path)
 		return DEFAULT_FILE;
 	if (strstr(path, "/blog/"))
 		return blog_file(path);
-	/* /ca/, /es/, /en/ index or section pages */
+	/* section pages; anything else is the home page */
 	if (strstr(path, "/project") || strstr(path, "/proyect"))
 		return "templates/projects.html";
-	if (path_has_any(path, PAGE_MARKERS,
-	    sizeof PAGE_MARKERS / sizeof PAGE_MARKERS[0]))
-		return "templates/listing.html";
+	if (strstr(path, "/cv/"))
+		return "templates/cv.html";
 	return DEFAULT_FILE;
 }
 

@@ -103,6 +103,47 @@ static char *wrap_body(char *html, size_t *hlen)
 	return out;
 }
 
+/*
+ * lowdown writes typographic punctuation as entities. NetSurf may wrap a line
+ * in the middle of a word at one, so write the characters themselves. Works in
+ * place: a UTF-8 character is always shorter than its entity.
+ */
+static void literal_punctuation(char *html, size_t *len)
+{
+	static const struct {
+		const char *entity;
+		const char *utf8;
+	} map[] = {
+		{ "&lsquo;", "\xe2\x80\x98" }, { "&#8216;", "\xe2\x80\x98" },
+		{ "&rsquo;", "\xe2\x80\x99" }, { "&#8217;", "\xe2\x80\x99" },
+		{ "&ldquo;", "\xe2\x80\x9c" }, { "&#8220;", "\xe2\x80\x9c" },
+		{ "&rdquo;", "\xe2\x80\x9d" }, { "&#8221;", "\xe2\x80\x9d" },
+		{ "&ndash;", "\xe2\x80\x93" }, { "&#8211;", "\xe2\x80\x93" },
+		{ "&mdash;", "\xe2\x80\x94" }, { "&#8212;", "\xe2\x80\x94" },
+		{ "&hellip;", "\xe2\x80\xa6" }, { "&#8230;", "\xe2\x80\xa6" },
+	};
+	size_t in = 0;
+	size_t out = 0;
+
+	while (in < *len) {
+		size_t i;
+
+		for (i = 0; i < sizeof map / sizeof map[0]; i++) {
+			size_t n = strlen(map[i].entity);
+
+			if (n <= *len - in && memcmp(html + in, map[i].entity, n) == 0) {
+				memcpy(html + out, map[i].utf8, 3);
+				out += 3;
+				in += n;
+				break;
+			}
+		}
+		if (i == sizeof map / sizeof map[0])
+			html[out++] = html[in++];
+	}
+	*len = out;
+}
+
 static char *render_doc(const char *src, const char *source, const char *lang, int item,
 	size_t *total)
 {
@@ -136,6 +177,7 @@ static char *render_doc(const char *src, const char *source, const char *lang, i
 	unlink(tmpl);
 	if (rc != 0)
 		die("lowdown %s", src);
+	literal_punctuation(html, &hlen);
 	if (item) {
 		char *wrapped = item_prelude(pre);
 

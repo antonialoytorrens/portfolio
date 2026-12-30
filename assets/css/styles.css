@@ -153,9 +153,8 @@ nav {
    at build time (sblg has no template logic), and CSS does the highlighting. */
 body[data-section="about"] .nav-about,
 body[data-section="blog"] .nav-blog,
-body[data-section="education"] .nav-education,
 body[data-section="projects"] .nav-projects,
-body[data-section="experience"] .nav-experience,
+body[data-section="cv"] .nav-cv,
 body[data-lang="ca"] .lang-ca,
 body[data-lang="es"] .lang-es,
 body[data-lang="en"] .lang-en {
@@ -589,84 +588,6 @@ aside {
     background: var(--color-accent);
     color: #FFFFFF;
     color: var(--color-on-accent);
-}
-
-/* -------- EDUCATION -------- */
-
-.listing {
-    margin: 32px 0;
-    padding: 16px 0;
-}
-
-.listing article {
-    margin-bottom: 32px;
-    padding-left: 16px;
-    position: relative;
-}
-
-.listing article:before {
-    content: "";
-    position: absolute;
-    left: -10px;
-    top: 0.4em;
-    width: 10px;
-    height: 10px;
-    background-color: #D93B00;
-    background-color: var(--color-accent);
-    border: 2px solid #FFFFFF;
-    border-color: var(--color-dot-ring);
-}
-
-.listing h2 {
-    font-size: 1.25rem;
-    color: #003070;
-    color: var(--color-heading);
-    margin-bottom: 8px;
-    font-weight: bold;
-}
-
-.listing h2 a {
-    color: inherit;
-    text-decoration: none;
-}
-
-.listing h2 a:hover {
-    text-decoration: underline;
-    color: #005ED9;
-    color: var(--color-link);
-}
-
-.listing-dates {
-    font-weight: normal;
-    color: #666666;
-    color: var(--color-text);
-}
-
-.listing p {
-    color: #444444;
-    color: var(--color-copy);
-    margin-bottom: 8px;
-}
-
-.listing ul {
-    margin-left: 20px;
-    list-style-type: disc;
-}
-
-.listing ul li {
-    margin-bottom: 8px;
-}
-
-.listing a {
-    color: #005ED9;
-    color: var(--color-link);
-    text-decoration: underline;
-}
-
-.listing a:hover {
-    color: #0000EE;
-    color: var(--color-link-hover);
-    text-decoration: none;
 }
 
 /* -------- PROJECTS -------- */

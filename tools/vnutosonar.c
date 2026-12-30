@@ -19,10 +19,6 @@
 #define OUT_PATH "build/report/vnu-sonar-issues.json"
 #define DEFAULT_FILE "templates/index.html"
 
-static const char *PAGE_MARKERS[] = {
-	"/educ", "/experi", "/project", "/proyect",
-};
-
 static int soft_mode;
 
 static const char *blog_file(const char *path)
@@ -34,17 +30,6 @@ static const char *blog_file(const char *path)
 	return "templates/blog.html";
 }
 
-static int path_has_any(const char *path, const char *const *markers, size_t n)
-{
-	size_t i;
-
-	for (i = 0; i < n; i++) {
-		if (strstr(path, markers[i]))
-			return 1;
-	}
-	return 0;
-}
-
 static const char *file_for_path(const char *path)
 {
 	if (!path || !*path)
@@ -53,9 +38,8 @@ static const char *file_for_path(const char *path)
 		return blog_file(path);
 	if (strstr(path, "/project") || strstr(path, "/proyect"))
 		return "templates/projects.html";
-	if (path_has_any(path, PAGE_MARKERS,
-	    sizeof PAGE_MARKERS / sizeof PAGE_MARKERS[0]))
-		return "templates/listing.html";
+	if (strstr(path, "/cv/"))
+		return "templates/cv.html";
 	return DEFAULT_FILE;
 }
 

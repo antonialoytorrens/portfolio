@@ -35,7 +35,12 @@ server {
         return 302 /$pref_lang/;
     }
 
-    # Serve pretty directory URLs (/ca/educacio/ -> /ca/educacio/index.html).
+    # The education and experience pages are now the CV.
+    location ~ ^/(ca|es|en)/(educacio|educacion|education|experiencia|experience)(/(index\.html)?)?$ {
+        return 301 /$1/cv/;
+    }
+
+    # Serve pretty directory URLs (/ca/projectes/ -> /ca/projectes/index.html).
     location / {
         try_files $uri $uri/ =404;
     }
@@ -83,6 +88,11 @@ server {
 
     location = / {
         return 302 /$pref_lang/;
+    }
+
+    # The education and experience pages are now the CV.
+    location ~ ^/(ca|es|en)/(educacio|educacion|education|experiencia|experience)(/(index\.html)?)?$ {
+        return 301 /$1/cv/;
     }
 
     location / {

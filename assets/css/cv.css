@@ -1,0 +1,341 @@
+/* Curriculum page, loaded by templates/cv.html after bundle.css.
+   Contact icons: Font Awesome Free (https://fontawesome.com), CC BY 4.0.
+
+   The first part is for every engine, including NetSurf, which has no var()
+   or flex: one column, plain values. The full layout follows in @supports. */
+
+.cv-actions,
+.cv {
+    max-width: 960px;
+    margin: 0 auto;
+}
+
+.cv-header h2 {
+    margin: 0;
+}
+
+.cv-role {
+    margin: 4px 0 8px;
+    font-weight: bold;
+}
+
+.cv-contact {
+    margin: 0 0 8px;
+    list-style: none;
+}
+
+.cv-body h2 {
+    margin: 32px 0 0;
+    font-size: 1.25rem;
+}
+
+.cv-body h3 {
+    margin: 16px 0 0;
+    font-size: 1.0625rem;
+}
+
+.cv-body h3 em {
+    float: right;
+    font-size: 0.9375rem;
+    font-style: normal;
+    font-weight: normal;
+}
+
+.cv-body p {
+    margin: 0;
+}
+
+.cv-body ul {
+    margin: 0 0 0 20px;
+    list-style: disc;
+}
+
+.cv-body a {
+    text-decoration: underline;
+}
+
+/* -------- FULL LAYOUT: engines that understand @supports -------- */
+
+@supports (display: grid) {
+    .cv-actions {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+        margin-bottom: 32px;
+        --cv-styled: 1;
+    }
+
+    .cv-print {
+        border: 0;
+        font-family: inherit;
+        font-size: 1rem;
+        cursor: pointer;
+    }
+
+    .cv-print:focus-visible {
+        position: relative;
+        outline: 3px solid var(--color-link);
+        outline-offset: 3px;
+    }
+
+    .cv-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 24px;
+        padding-bottom: 8px;
+    }
+
+    .cv-header h2 {
+        margin: 0;
+        color: var(--color-heading);
+    }
+
+    .cv-role {
+        margin: 4px 0 12px;
+        font-size: 1.125rem;
+        font-weight: bold;
+        color: var(--color-accent-text);
+    }
+
+    .cv-contact {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px 24px;
+        margin: 0;
+        list-style: none;
+    }
+
+    .cv-icon {
+        display: inline-block;
+        width: 1em;
+        height: 1em;
+        margin-right: 6px;
+        vertical-align: -0.125em;
+        background: var(--color-accent-text);
+        -webkit-mask: var(--icon) center / contain no-repeat;
+        mask: var(--icon) center / contain no-repeat;
+    }
+
+    .cv-icon-mail { --icon: url("/assets/img/icons/mail.svg"); }
+    .cv-icon-phone { --icon: url("/assets/img/icons/phone.svg"); }
+    .cv-icon-location { --icon: url("/assets/img/icons/location.svg"); }
+    .cv-icon-web { --icon: url("/assets/img/icons/web.svg"); }
+    .cv-icon-linkedin { --icon: url("/assets/img/icons/linkedin.svg"); }
+    .cv-icon-github { --icon: url("/assets/img/icons/github.svg"); }
+
+    .cv-photo {
+        flex: none;
+        width: 128px;
+        height: 128px;
+    }
+
+    /* Section titles on the left, content on the right. The markup is the flat
+       HTML that lowdown writes, so the column is a float plus a left margin. */
+    .cv-body {
+        --cv-column: 13rem;
+        display: flow-root;
+        color: var(--color-copy);
+        line-height: 1.5;
+    }
+
+    /* Keeps the first margins inside, so both columns start level. */
+    .cv-body > div {
+        display: flow-root;
+    }
+
+    .cv-body > div > * {
+        margin: 0 0 0 var(--cv-column);
+    }
+
+    .cv-body > div > h2 {
+        box-sizing: border-box;
+        float: left;
+        clear: left;
+        width: var(--cv-column);
+        margin: 0;
+        padding-right: 16px;
+        font-size: 1.25rem;
+        color: var(--color-heading);
+    }
+
+    .cv-body > div > h2,
+    .cv-body > div > h2 + * {
+        margin-top: 16px;
+        padding-top: 16px;
+        border-top: 1px solid var(--color-border);
+    }
+
+    .cv-body > div > h3 {
+        display: flow-root;
+        padding-top: 16px;
+        font-size: 1.0625rem;
+        color: var(--color-heading);
+    }
+
+    .cv-body > div > h2 + h3 {
+        padding-top: 16px;
+    }
+
+    /* Square marker in the accent color before each entry. */
+    .cv-body > div > h3::before {
+        content: "";
+        display: inline-block;
+        width: 8px;
+        height: 8px;
+        margin-right: 8px;
+        background: var(--color-accent);
+    }
+
+    .cv-body > div > h3 em {
+        float: right;
+        padding-left: 16px;
+        font-family: "Roboto", "Helvetica Neue", Helvetica, Arial, sans-serif;
+        font-size: 0.9375rem;
+        font-style: normal;
+        font-weight: normal;
+        color: var(--color-muted);
+    }
+
+    .cv-body > div > ul {
+        padding-left: 20px;
+        list-style: disc;
+    }
+
+    @media screen and (max-width: 640px) {
+        .cv-header {
+            flex-direction: column-reverse;
+            align-items: flex-start;
+        }
+
+        .cv-body {
+            --cv-column: 0rem;
+        }
+
+        .cv-body > div > h2 {
+            float: none;
+            width: auto;
+        }
+
+        .cv-body > div > h2 + * {
+            margin-top: 0;
+            padding-top: 8px;
+            border-top: 0;
+        }
+
+        .cv-body > div > h3 em {
+            float: none;
+            display: block;
+            padding-left: 0;
+        }
+    }
+}
+
+/* -------- PRINT: the CV alone, on A4 -------- */
+
+/* No page margin, so browsers do not add their own header and footer. */
+@page {
+    size: A4;
+    margin: 0;
+}
+
+@supports (display: grid) {
+    @media print {
+        /* Paper is always light, even when the visitor uses a dark theme. */
+        :root {
+            color-scheme: light;
+            --color-bg: #FFFFFF;
+            --color-text: #333333;
+            --color-copy: #222222;
+            --color-text-strong: #003070;
+            --color-heading: #003070;
+            --color-muted: #595959;
+            --color-link: #003070;
+            --color-link-visited: #003070;
+            --color-accent: #D93B00;
+            --color-accent-text: #D93B00;
+            --color-border: #CCCCCC;
+        }
+
+        html {
+            overflow: visible;
+            font-size: 9.2pt;
+        }
+
+        .sitenav,
+        .page-header,
+        .cv-actions,
+        hr,
+        footer {
+            display: none;
+        }
+
+        main {
+            max-width: none;
+            margin: 0;
+            padding: 8mm 12mm 0;
+        }
+
+        .cv {
+            max-width: none;
+        }
+
+        .cv-header {
+            flex-direction: row;
+            padding-bottom: 0;
+        }
+
+        .cv-header h2 {
+            font-size: 2rem;
+        }
+
+        .cv-role {
+            margin: 0 0 4px;
+        }
+
+        .cv-contact {
+            gap: 1px 16px;
+        }
+
+        .cv-photo {
+            width: 25mm;
+            height: 25mm;
+        }
+
+        .cv-icon {
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+
+        .cv-body > div > h3::before {
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+
+        .cv-body {
+            --cv-column: 35mm;
+            line-height: 1.3;
+        }
+
+        .cv-body > div > h2,
+        .cv-body > div > h2 + * {
+            margin-top: 6px;
+            padding-top: 6px;
+        }
+
+        .cv-body > div > h3 {
+            padding-top: 5px;
+            break-after: avoid;
+        }
+
+        .cv-body > div > h2 + h3 {
+            padding-top: 6px;
+        }
+
+        .cv-body li {
+            break-inside: avoid;
+        }
+    }
+}
