@@ -636,6 +636,39 @@ static void append_tag_link(buf *b, const char *tag, size_t tlen,
 	buf_str(b, "</a>");
 }
 
+/*
+ * Replaces each @@title.<stem>@@ that has an entry in titles. Any other "@@",
+ * such as in a diff quoted by a post, is left alone. Returns a new string.
+ */
+char *fill_titles(const char *html, kvmap *titles)
+{
+	buf b = {0};
+	const char *p = html;
+	const char *hit;
+
+	while ((hit = strstr(p, "@@title.")) != NULL) {
+		const char *end = strstr(hit + 2, "@@");
+		const char *title = NULL;
+		char key[512];
+
+		if (end && (size_t)(end - hit - 2) < sizeof key) {
+			memcpy(key, hit + 2, (size_t)(end - hit - 2));
+			key[end - hit - 2] = 0;
+			title = kv_get(titles, key);
+		}
+		buf_add(&b, p, (size_t)(hit - p));
+		if (title) {
+			buf_str(&b, title);
+			p = end + 2;
+		} else {
+			buf_str(&b, "@@");
+			p = hit + 2;
+		}
+	}
+	buf_str(&b, p);
+	return buf_take(&b);
+}
+
 /* Removes, in place, the previous/next links that have no target. */
 void drop_empty_nav(char *html)
 {

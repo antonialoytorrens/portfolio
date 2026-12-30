@@ -682,11 +682,43 @@ static void stem_xml(const char *frag, char *stemname, size_t n)
 	stemname[bl] = 0;
 }
 
+/* title.<stem> of every post, from the opening tag that mkarticle wrote. */
+static kvmap *post_titles(char **files, size_t nfiles)
+{
+	static const char attr[] = " data-sblg-title=\"";
+	kvmap *titles = NULL;
+	size_t i;
+
+	if (kv_new(&titles) != 0)
+		die("oom");
+	for (i = 0; i < nfiles; i++) {
+		char stemname[256];
+		char key[300];
+		char *xml = must_read(files[i]);
+		char *title;
+
+		stem_xml(files[i], stemname, sizeof stemname);
+		pathf(key, sizeof key, "title.%s", stemname);
+		xml[strcspn(xml, "\n")] = 0;
+		title = strstr(xml, attr);
+		if (title) {
+			title += sizeof attr - 1;
+			title[strcspn(title, "\"")] = 0;
+		}
+		/* A post without a title is listed by its file name. */
+		if (kv_put(titles, key, title && *title ? title : stemname) != 0)
+			die("oom");
+		free(xml);
+	}
+	return titles;
+}
+
 static void build_post_pages(const char *lang, const char *sb, char **files, size_t nfiles)
 {
 	char dir[PATH_MAX];
 	size_t i;
 	char *cflag[2];
+	kvmap *titles = post_titles(files, nfiles);
 
 	pathf(dir, sizeof dir, "%s/%s/%s/post", C.public_dir, lang, sb);
 	must_mkdir(dir);
@@ -698,6 +730,8 @@ static void build_post_pages(const char *lang, const char *sb, char **files, siz
 		char work[PATH_MAX];
 		char out[PATH_MAX];
 		kvmap *page;
+		char *html;
+		char *filled;
 
 		stem_xml(files[i], stemname, sizeof stemname);
 		page = page_new("blog", "${sblg-title}", "${sblg-titletext}",
@@ -710,7 +744,14 @@ static void build_post_pages(const char *lang, const char *sb, char **files, siz
 		pathf(out, sizeof out, "%s/%s.html", dir, stemname);
 		publish(lang, sb, "post", work, out, 1, cflag, 2, files, nfiles, NULL, 0, page);
 		kv_free(page);
+		/* Only now does the page name its neighbours. */
+		html = must_read(out);
+		filled = fill_titles(html, titles);
+		must_write(out, filled, strlen(filled));
+		free(html);
+		free(filled);
 	}
+	kv_free(titles);
 }
 
 static void publish_tag(const char *lang, const char *sb, const char *tb,

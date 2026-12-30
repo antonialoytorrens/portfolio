@@ -50,6 +50,7 @@ int article_prelude(const char *text, size_t len, const char *source,
 /** Turn sblg tag spans into links under /lang/slug/tag/. */
 int linkify(const char *in, const char *lang, const char *slug, char **out);
 void drop_empty_nav(char *html);
+char *fill_titles(const char *html, kvmap *titles);
 
 /** Allocate an empty string vector. */
 strvec *strvec_new(void);

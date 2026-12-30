@@ -84,6 +84,19 @@ static void test_drop_empty_nav(void)
 		"ab<p class=\"post-nav sblg-next-has\"><a>y</a></p>", html);
 }
 
+static void test_fill_titles(void)
+{
+	kvmap *titles = NULL;
+	char *out;
+
+	TEST_ASSERT_EQUAL_INT(0, kv_new(&titles));
+	TEST_ASSERT_EQUAL_INT(0, kv_put(titles, "title.a", "A &amp; B"));
+	out = fill_titles("@@ -1 @@@@title.a@@ @@title.z@@ @@", titles);
+	TEST_ASSERT_EQUAL_STRING("@@ -1 @@A &amp; B @@title.z@@ @@", out);
+	free(out);
+	kv_free(titles);
+}
+
 int main(void)
 {
 	UNITY_BEGIN();
@@ -91,5 +104,6 @@ int main(void)
 	RUN_TEST(test_edges);
 	RUN_TEST(test_tags);
 	RUN_TEST(test_drop_empty_nav);
+	RUN_TEST(test_fill_titles);
 	return UNITY_END();
 }
